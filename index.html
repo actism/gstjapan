@@ -1,1 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Japan 安全活動インフォグラフィック (2025年上半期)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f3f4f6;
+            color: #4b5563;
+            /* A4横向きサイズ (297mm x 210mm)を想定した固定幅 */
+            max-width: 297mm;
+            margin: 0 auto;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 384px;
+            }
+        }
+        .flowchart-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            min-height: 80px;
+        }
+        .flowchart-arrow {
+            font-size: 2rem;
+            line-height: 1;
+            color: #7D3C98;
+            margin: 0.5rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem;
+        }
+        th {
+            background-color: #f8fafc;
+        }
 
+        /* Print-specific styles for A4 landscape */
+        @media print {
+            body {
+                background-color: #fff;
+                max-width: none;
+                width: 297mm;
+                height: 210mm;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                padding: 10mm; /* A4余白 */
+            }
+            .bg-white, .shadow-md {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+            header {
+                flex-direction: column;
+                align-items: center;
+            }
+            main {
+                grid-template-columns: 1fr;
+            }
+            /* 各セクションで改ページを適用 */
+            section {
+                page-break-before: always;
+                page-break-inside: avoid;
+            }
+            /* ヘッダーの直後では改ページしないようにする */
+            header + main section:first-of-type {
+                page-break-before: auto;
+            }
+            header {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Palette: Energetic & Playful -->
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#00A6A6] mb-2">GST Japan 安全活動レポート</h1>
+            <p class="text-xl md:text-2xl text-gray-600">2025年上半期レビュー (1月-7月)</p>
+            <p class="mt-4 max-w-3xl mx-auto text-lg">プロアクティブな安全文化が継続的な改善を推進。全社的な取り組みにより、安全基準は良好な状態を維持しつつ、新たな課題への対応も進んでいます。</p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <section class="md:col-span-2 lg:col-span-3 bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-[#2E86C1] mb-4">安全パトロール: 継続的な監視と改善</h2>
+                <p class="mb-6">月平均10件以上のパトロールを継続的に実施し、重大な警告（C評価）はゼロ件でした。全体として安全基準は良好に遵守されていますが、特定の指摘事項が依然として課題となっています。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="w-full">
+                        <h3 class="text-xl font-semibold text-center mb-2">2025年度上半期 指摘事項の内訳</h3>
+                        <div class="chart-container h-80 md:h-96">
+                            <canvas id="issues2024Chart"></canvas>
+                        </div>
+                        <p class="text-center mt-4 text-sm text-gray-600">「表示不設置」が最多の指摘項目であり、継続的な注意が必要です。</p>
+                    </div>
+                    <div class="w-full">
+                        <h3 class="text-xl font-semibold text-center mb-2">主な指摘事項</h3>
+                        <div class="chart-container h-80 md:h-96">
+                            <canvas id="issues2025JulyChart"></canvas>
+                        </div>
+                        <p class="text-center mt-4 text-sm text-gray-600">2024年度からの傾向は継続しており、これら3項目への対策が急務です。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-3 bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-[#F28F3B] mb-4">Good Catch活動の成果</h2>
+                <p class="mb-6">潜在的な危険を未然に防ぐGood Catch活動は、年間目標を達成すべく力をいれています。<br>活動を通して従業員の安全に対する意識が高まっていると評価しています。</p>
+                <div class="w-full max-w-4xl mx-auto">
+                    <h3 class="text-xl font-semibold text-center mb-4">Good Catch 月間報告件数</h3>
+                    <div class="overflow-x-auto mb-8">
+                        <table class="bg-white rounded-lg shadow-md">
+                            <thead>
+                                <tr>
+                                    <th>月</th>
+                                    <th>2024/12</th>
+                                    <th>2025/1</th>
+                                    <th>2025/2</th>
+                                    <th>2025/3</th>
+                                    <th>2025/4</th>
+                                    <th>2025/5</th>
+                                    <th>2025/6</th>
+                                    <th>2025/7</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>件数</td>
+                                    <td>2</td>
+                                    <td>3</td>
+                                    <td>4</td>
+                                    <td>3</td>
+                                    <td>2</td>
+                                    <td>3</td>
+                                    <td>4</td>
+                                    <td>5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="chart-container h-96 md:h-[450px]">
+                        <canvas id="goodCatchChart"></canvas>
+                    </div>
+                    <p class="text-center mt-4 text-sm text-gray-600">累積件数は年間目標を超えるペースで順調に増加しています。</p>
+
+                    <!-- 更新された Good Catch の内容詳細セクション -->
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold text-center mb-4 text-[#F28F3B]">Good Catch 主な事例</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2024年12月</p>
+                                <p class="text-sm text-gray-700">倉庫の足場に工具が置きっぱなしになっているのを発見し、転落リスクを指摘した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年1月</p>
+                                <p class="text-sm text-gray-700">作業場の床にオイルがこぼれているのを発見し、滑って転倒する危険を回避した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年2月</p>
+                                <p class="text-sm text-gray-700">倉庫内で、積み重ねられたダンボール箱が不安定になっていることを発見し、再整理を促した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年3月</p>
+                                <p class="text-sm text-gray-700">備品室の棚のネジが緩んでいるのを発見し、落下リスクを報告した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年4月</p>
+                                <p class="text-sm text-gray-700">休憩室の床にこぼれた飲み物に対し、清掃担当に連絡し、滑って転倒する危険を回避した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年5月</p>
+                                <p class="text-sm text-gray-700">消防設備の前に物品が置かれていたため、すぐに移動するように促した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年6月</p>
+                                <p class="text-sm text-gray-700">危険物貯蔵庫の施錠が不完全であるのを発見し、直ちに担当者に連絡した。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg shadow-sm">
+                                <p class="font-bold text-gray-900 mb-1">2025年7月</p>
+                                <p class="text-sm text-gray-700">重機から異音が発生していることに気づき、直ちに運転を停止させて点検を依頼した。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="md:col-span-2 lg:col-span-3 bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-[#7D3C98] mb-4">主要な社内安全イニシアチブ</h2>
+                <p class="mb-6">このセクションでは、ストップワークポリシーとエスカレーションルートについて説明します。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">ストップワークポリシーの徹底</h3>
+                        <p class="mb-4">「安全に疑念がある場合は作業を停止する」という基本方針を再徹底。明確な報告フローを確立し、誰もが安心して作業を中断できる体制を構築しました。</p>
+                        <ul class="space-y-2 list-disc list-inside">
+                            <li>SOP（標準作業手順書）の無い作業は即時停止</li>
+                            <li>監督者だけでなく、関連部門の承認を得てから作業再開</li>
+                            <li>トラブル発生時の明確なエスカレーションルートを定義</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">トラブル発生時のエスカレーションルート</h3>
+                        <div class="flex flex-col items-center">
+                            <div class="flowchart-step bg-[#00A6A6] text-white w-full">作業中断・状況確認</div>
+                            <div class="flowchart-arrow">▼</div>
+                            <div class="flowchart-step bg-blue-100 text-blue-800 w-full">作業リーダー/監督者へ報告</div>
+                            <div class="flowchart-arrow">▼</div>
+                            <div class="flowchart-step bg-orange-100 text-orange-800 w-full">関連部署との連携・協議</div>
+                            <div class="flowchart-arrow">▼</div>
+                            <div class="flowchart-step bg-purple-500 text-white w-full font-bold">作業再開の承認</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-3 bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-[#E85D75] mb-4">夏季の重点課題: 熱中症対策</h2>
+                <p class="mb-6">夏季の安全な作業環境を確保するため、熱中症対策を強化。症状の知識共有と、緊急時の対応フローを全従業員に周知徹底しています。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-center">症状の3段階</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-yellow-100 border-l-4 border-yellow-500 rounded">
+                                <h4 class="font-bold">I度 (軽症)</h4>
+                                <p>めまい、生あくび、大量の発汗、筋肉痛</p>
+                            </div>
+                            <div class="p-4 bg-orange-100 border-l-4 border-orange-500 rounded">
+                                <h4 class="font-bold">II度 (中等症)</h4>
+                                <p>頭痛、吐き気、倦怠感、集中力低下</p>
+                            </div>
+                            <div class="p-4 bg-red-100 border-l-4 border-red-500 rounded">
+                                <h4 class="font-bold">III度 (重症)</h4>
+                                <p>意識障害、けいれん、高体温</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-center">緊急時対応フロー</h3>
+                        <div class="flex flex-col items-center">
+                            <div class="flowchart-step bg-[#00A6A6] text-white w-full">初期対応: 涼しい場所へ移動</div>
+                            <div class="flowchart-arrow">▼</div>
+                            <div class="flowchart-step bg-blue-100 text-blue-800 w-full">セルフケア: 水分・塩分補給、体温冷却</div>
+                            <div class="flowchart-arrow">▼</div>
+                            <div class="flowchart-step bg-purple-500 text-white w-full font-bold">ERT（緊急時対応チーム）へ連絡</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="text-center mt-12 text-gray-500">
+            <p>&copy; 2025 GST Japan. All rights reserved.</p>
+            <p class="text-sm">このインフォグラフィックは社内安全ミーティング資料に基づき作成されました。</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tooltipTitleCallback = function(tooltipItems) {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                } else {
+                    return label;
+                }
+            };
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipTitleCallback
+                        }
+                    }
+                }
+            };
+
+            const issues2024Data = {
+                labels: ['表示不設置', '養生シート不使用', '切創手袋不使用', 'その他'],
+                datasets: [{
+                    label: '指摘事項の割合',
+                    data: [29, 21, 18, 32],
+                    backgroundColor: ['#E85D75', '#F28F3B', '#00A6A6', '#2E86C1'],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            };
+
+            new Chart(document.getElementById('issues2024Chart'), {
+                type: 'doughnut',
+                data: issues2024Data,
+                options: {
+                    ...commonOptions,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback,
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '%';
+                                    }
+                                    return label;
+                                },
+                                afterLabel: function(context) {
+                                    const category = issues2024Data.labels[context.dataIndex];
+                                    if (category === 'その他') {
+                                        return [
+                                            '・不必要な物品の放置',
+                                            '・清掃不備',
+                                            '・消火器の視界不良',
+                                            '・通路の狭隘化'
+                                        ];
+                                    }
+                                    return null;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('issues2025JulyChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['表示不設置', '養生シート不使用', '切創手袋不使用'],
+                    datasets: [{
+                        label: '指摘件数',
+                        data: [9, 8, 5],
+                        backgroundColor: ['#E85D75', '#F28F3B', '#00A6A6'],
+                        borderColor: ['#E85D75', '#F28F3B', '#00A6A6'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                           callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Update to new data from 2024/12 to 2025/7
+            const monthlyData = [2, 3, 4, 3, 2, 3, 4, 5];
+            let cumulativeData = [];
+            let sum = 0;
+            for(let i=0; i < monthlyData.length; i++) {
+                sum += monthlyData[i];
+                cumulativeData.push(sum);
+            }
+
+            // New target data based on a consistent progression for the new period
+            const targetData = [0, 3, 6, 9, 12, 15, 18, 21];
+            
+            new Chart(document.getElementById('goodCatchChart'), {
+                type: 'line',
+                data: {
+                    labels: ['2024/12', '2025/1', '2025/2', '2025/3', '2025/4', '2025/5', '2025/6', '2025/7'],
+                    datasets: [{
+                        label: 'Good Catch 累計件数',
+                        data: cumulativeData,
+                        borderColor: '#F28F3B',
+                        backgroundColor: 'rgba(242, 143, 59, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }, {
+                        label: '年間目標 (累計)',
+                        data: targetData,
+                        borderColor: '#7D3C98',
+                        backgroundColor: 'transparent',
+                        borderDash: [5, 5],
+                        tension: 0.3,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '件数'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
